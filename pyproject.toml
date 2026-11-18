@@ -45,7 +45,8 @@ openbq_eodhd = ["assets/*.json", "endpoint_manifest.json", "_vendor/eodhd/LICENS
 # standalone core package deliberately does not install those routers.
 dev = [
     "ruff==0.15.22", "pytest", "httpx2", "openbb-platform-api==2.0.1",
-    "openbb-crypto==2.0.0", "openbb-currency==2.0.0", "openbb-derivatives==2.0.0",
+    "openbb-commodity==2.0.0", "openbb-crypto==2.0.0", "openbb-currency==2.0.0",
+    "openbb-derivatives==2.0.0",
     "openbb-economy==2.0.0", "openbb-equity==2.0.0", "openbb-etf==2.0.0",
     "openbb-fixedincome==2.0.0", "openbb-index==2.0.0", "openbb-news==2.0.0",
 ]
