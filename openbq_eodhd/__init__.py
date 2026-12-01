@@ -57,6 +57,7 @@ from openbq_eodhd.models.macro import (
     EODHDUnemploymentFetcher,
 )
 from openbq_eodhd.models.market_cap import EODHDHistoricalMarketCapFetcher
+from openbq_eodhd.models.options import EODHDOptionsChainsFetcher
 from openbq_eodhd.models.metrics import (
     EODHDFinancialRatiosFetcher,
     EODHDKeyMetricsFetcher,
@@ -139,6 +140,7 @@ __all__ = [
     "EODHDConsumerPriceIndexFetcher",
     "EODHDUnemploymentFetcher",
     "EODHDCountryProfileFetcher",
+    "EODHDOptionsChainsFetcher",
     "eodhd_provider",
 ]
 
@@ -215,6 +217,7 @@ eodhd_provider = Provider(
         "ConsumerPriceIndex": EODHDConsumerPriceIndexFetcher,
         "Unemployment": EODHDUnemploymentFetcher,
         "CountryProfile": EODHDCountryProfileFetcher,
+        "OptionsChains": EODHDOptionsChainsFetcher,  # Marketplace add-on: US Stock Options
     },
     repr_name="EOD Historical Data (EODHD)",
 )
