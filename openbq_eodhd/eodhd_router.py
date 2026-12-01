@@ -96,6 +96,7 @@ MIRRORS: dict[str, tuple[str, str]] = {
     "CompanyNews": ("/news/company", "News"),
     "TreasuryRates": ("/fixedincome/government/treasury_rates", "Government"),
     "YieldCurve": ("/fixedincome/government/yield_curve", "Government"),
+    "OptionsChains": ("/derivatives/options/chains", "Options"),
 }
 
 router = Router(prefix="", description="EODHD provider namespace (obb.eodhd.*).")
