@@ -28,6 +28,7 @@ predates the SDK's typed errors, request timeouts, and the fundamentals
 | `obb.equity.fundamental.cash(..., provider="eodhd")` | `Financials::Cash_Flow` | same |
 | `obb.equity.fundamental.dividends(..., provider="eodhd")` | `/api/div` | ex-date, amount, declaration/record/payment dates |
 | `obb.equity.fundamental.historical_splits(..., provider="eodhd")` | `/api/splits` | numerator/denominator + `"n:1"` ratio |
+| `obb.derivatives.options.chains(..., provider="eodhd")` | `/api/mp/unicornbay/options/contracts`, plus `/api/eod` for the underlying | US stock options; a Marketplace add-on; also `obb.eodhd.derivatives.options.chains` |
 
 ### Historical prices (equity / ETF / crypto / forex)
 - Intervals `1d/1W/1M` hit the end-of-day endpoint and carry an extra
@@ -46,6 +47,28 @@ predates the SDK's typed errors, request timeouts, and the fundamentals
   passed through snake_cased, so nothing is dropped.
 - Fundamentals require a paid EODHD plan for most tickers (the `demo` token
   covers `AAPL.US`).
+
+### Option chains
+- EODHD sells US stock options as a separate Marketplace product ("US Stock Options
+  Data API"), not part of the main plans. A key without it gets HTTP 403. The `demo`
+  token covers AAPL.
+- The chain is every contract expiring from today on, each at its latest end-of-day
+  record, so contracts that were quoted but did not trade are included (AAPL on
+  2026-11-30: 3,360 contracts in 23 expirations, 1,621 of them traded). `expiration`
+  narrows it to one expiry. Columns are OpenBB's standard `OptionsChains`, plus
+  `expiration_type` (`weekly` or `monthly`), so `derivatives.options.surface` and
+  openbb-core's chain analysis (straddles, strangles, verticals, open-interest totals)
+  apply to it.
+- Units: `implied_volatility` is a decimal fraction (0.25 means 25%); `change_percent`
+  is a fraction (EODHD's `pctchange` / 100); `mark` is EODHD's midpoint. A zero
+  `last`, `open`, `high`, `low` or `previous` means the contract did not trade, and
+  becomes null. `bid_time` arrives in UTC; EODHD sends `ask_time` without a time zone.
+- `eod_date` is the latest trade date in the chain, and `underlying_price` is the
+  underlying's close that day, from one extra `/api/eod` request. When nothing in the
+  chain traded, both are null.
+- The API pages 1,000 rows at a time and refuses an offset above 10,000, so a longer
+  chain is read in expiration windows and no expiration is cut in half. AAPL takes
+  4 requests plus the underlying close.
 
 ### Economic calendar
 - `obb.economy.calendar(..., provider="eodhd")` rows carry `source` (publisher,
