@@ -7,6 +7,25 @@ from openbb_core.provider.abstract.provider import Provider
 from openbq_eodhd.transport import instrument_provider as _instrument_provider
 from openbq_eodhd.capture import configured_bridge as _configured_capture_bridge
 
+from openbq_eodhd.models.commodity import EODHDCommoditySpotPricesFetcher
+from openbq_eodhd.models.credit import (
+    EODHDHighQualityMarketCorporateBondFetcher,
+    EODHDRiskPremiumFetcher,
+)
+from openbq_eodhd.models.filings import (
+    EODHDCompanyFilingsFetcher,
+    EODHDRevenueBusinessLineFetcher,
+    EODHDRevenueGeographicFetcher,
+)
+from openbq_eodhd.models.rates import (
+    EODHDEuropeanCentralBankInterestRatesFetcher,
+    EODHDEuroShortTermRateFetcher,
+    EODHDFederalFundsRateFetcher,
+    EODHDOvernightBankFundingRateFetcher,
+    EODHDSOFRFetcher,
+    EODHDSONIAFetcher,
+)
+from openbq_eodhd.models.real_estate import EODHDHousePriceIndexFetcher
 from openbq_eodhd.models.calendar import (
     EODHDCalendarEarningsFetcher,
     EODHDCalendarIpoFetcher,
@@ -47,6 +66,7 @@ from openbq_eodhd.models.fundamental import (
 from openbq_eodhd.models.government import EODHDGovernmentTradesFetcher
 from openbq_eodhd.models.index import (
     EODHDAvailableIndicesFetcher,
+    EODHDIndexConstituentsFetcher,
     EODHDIndexHistoricalFetcher,
 )
 from openbq_eodhd.models.insider import EODHDInsiderTradingFetcher
@@ -85,6 +105,7 @@ from openbq_eodhd.models.search import (
     EODHDEtfSearchFetcher,
 )
 from openbq_eodhd.models.treasury import (
+    EODHDTipsYieldsFetcher,
     EODHDTreasuryRatesFetcher,
     EODHDYieldCurveFetcher,
 )
@@ -143,6 +164,21 @@ __all__ = [
     "EODHDUnemploymentFetcher",
     "EODHDCountryProfileFetcher",
     "EODHDOptionsChainsFetcher",
+    "EODHDCompanyFilingsFetcher",
+    "EODHDRevenueBusinessLineFetcher",
+    "EODHDRevenueGeographicFetcher",
+    "EODHDIndexConstituentsFetcher",
+    "EODHDSOFRFetcher",
+    "EODHDFederalFundsRateFetcher",
+    "EODHDOvernightBankFundingRateFetcher",
+    "EODHDSONIAFetcher",
+    "EODHDEuroShortTermRateFetcher",
+    "EODHDEuropeanCentralBankInterestRatesFetcher",
+    "EODHDTipsYieldsFetcher",
+    "EODHDHighQualityMarketCorporateBondFetcher",
+    "EODHDRiskPremiumFetcher",
+    "EODHDCommoditySpotPricesFetcher",
+    "EODHDHousePriceIndexFetcher",
     "eodhd_provider",
 ]
 
@@ -160,8 +196,12 @@ eodhd_provider = Provider(
         "calendars (upcoming earnings, IPOs, splits, economic events); search, "
         "screener and index/forex reference data; ETF profiles and holdings; "
         "world news; US Treasury rates and yield curve; congressional trades; "
-        "historical market cap; and macro indicators (GDP, CPI, unemployment, "
-        "country profiles)."
+        "historical market cap; macro indicators (GDP, CPI, unemployment, "
+        "country profiles); reference and policy rates (SOFR, EFFR, OBFR, SONIA, "
+        "ESTR, ECB), real yields and the HQM corporate curve; country risk "
+        "premiums; house prices; commodity spot prices; SEC filings and revenue "
+        "segments; index constituents; and end-of-day US options chains "
+        "(marketplace subscription)."
     ),
     # Becomes the credential field `eodhd_api_key` (env: EODHD_API_KEY).
     credentials=["api_key"],
@@ -220,6 +260,22 @@ eodhd_provider = Provider(
         "Unemployment": EODHDUnemploymentFetcher,
         "CountryProfile": EODHDCountryProfileFetcher,
         "OptionsChains": EODHDOptionsChainsFetcher,  # Marketplace add-on: US Stock Options
+        # All-In-One endpoints, wired after 9.0.1.
+        "CompanyFilings": EODHDCompanyFilingsFetcher,
+        "RevenueBusinessLine": EODHDRevenueBusinessLineFetcher,
+        "RevenueGeographic": EODHDRevenueGeographicFetcher,
+        "IndexConstituents": EODHDIndexConstituentsFetcher,
+        "SOFR": EODHDSOFRFetcher,
+        "FederalFundsRate": EODHDFederalFundsRateFetcher,
+        "OvernightBankFundingRate": EODHDOvernightBankFundingRateFetcher,
+        "SONIA": EODHDSONIAFetcher,
+        "EuroShortTermRate": EODHDEuroShortTermRateFetcher,
+        "EuropeanCentralBankInterestRates": EODHDEuropeanCentralBankInterestRatesFetcher,
+        "TipsYields": EODHDTipsYieldsFetcher,
+        "HighQualityMarketCorporateBond": EODHDHighQualityMarketCorporateBondFetcher,
+        "RiskPremium": EODHDRiskPremiumFetcher,
+        "CommoditySpotPrices": EODHDCommoditySpotPricesFetcher,
+        "HousePriceIndex": EODHDHousePriceIndexFetcher,
     },
     repr_name="EOD Historical Data (EODHD)",
 )
