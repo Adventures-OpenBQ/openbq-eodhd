@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openbq-eodhd"
-version = "11.0.0"
+version = "9.0.4"
 description = "EODHD provider extension for OpenBB (equity/crypto/currency historical, fundamentals, corporate actions, ownership, insider trading, analyst estimates)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -38,7 +38,7 @@ eodhd = "openbq_eodhd.eodhd_router:router"
 include = ["openbq_eodhd*"]
 
 [tool.setuptools.package-data]
-openbq_eodhd = ["assets/*.json", "endpoint_manifest.json", "_vendor/eodhd/LICENSE"]
+openbq_eodhd = ["assets/*.json", "_vendor/eodhd/LICENSE"]
 
 [project.optional-dependencies]
 # Tests exercise both provider-owned and standard OpenBB HTTP routes. The
