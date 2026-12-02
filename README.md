@@ -82,8 +82,8 @@ predates the SDK's typed errors, request timeouts, and the fundamentals
 ### Rates, credit, filings and the other All-In-One endpoints
 
 Wired after 9.0.1. Each row is an OpenBB standard model, so each has an
-`obb.eodhd.*` mirror; all but the options chain are included in EODHD's
-All-In-One plan.
+`obb.eodhd.*` mirror; all are included in EODHD's All-In-One plan. (Option
+chains are a Marketplace add-on: see Option chains above.)
 
 | OpenBB standard model | Mirror path | EODHD endpoint | Notes |
 | --- | --- | --- | --- |
@@ -102,16 +102,11 @@ All-In-One plan.
 | `RevenueBusinessLine` | `/equity/fundamental/revenue_per_segment` | `/sec-companies/{symbol}/segments` | XBRL product and service members |
 | `RevenueGeographic` | `/equity/fundamental/revenue_per_geography` | same | XBRL geographic members |
 | `IndexConstituents` | `/index/constituents` | `/fundamentals/{CODE}.INDX` (`Components`) | current members with sector and weight |
-| `OptionsChains` | `/derivatives/options/chains` | `/mp/unicornbay/options/eod` | needs the US Stock Options marketplace add-on (HTTP 403 without it) |
 
 - Rates default to the last year when no start date is given: the endpoints
   return at most 100 rows a page.
 - Percent values follow each standard model: fields the model tags as
   normalized hold fractions (0.0392), the rest hold the percent as shown.
-- `OptionsChains` is end of day only, one trade date per call, with implied
-  volatility and the five Greeks. Its mapping follows EODHD's published OpenAPI
-  description and has **not** been run against the live feed, because the
-  development account is not subscribed to it.
 - EODHD endpoints with no OpenBB standard model are not wired: sovereign
   credit ratings and CDS spreads, the corporate bond distress index, CDS market
   aggregates, funding-stress spreads, sanctions, symbol change history, CBOE
