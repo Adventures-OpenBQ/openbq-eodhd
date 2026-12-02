@@ -31,7 +31,25 @@ def get_client(credentials: dict[str, str] | None):
     except ValueError as exc:  # the SDK rejects malformed keys up front
         raise UnauthorizedError(f"EODHD API key rejected: {exc}") from exc
     apply_openbb_http_settings(client)
+    callbacks = client._session.hooks.get("response") or []  # noqa: SLF001
+    if callable(callbacks):
+        callbacks = [callbacks]
+    if _preserve_rate_limit_status not in callbacks:
+        client._session.hooks["response"] = [_preserve_rate_limit_status, *callbacks]  # noqa: SLF001
     return client
+
+
+def _preserve_rate_limit_status(response, **kwargs):  # pylint: disable=unused-argument
+    """Preserve 429 before the SDK assumes an error JSON object.
+
+    A proxy may return a list, null, or text. Neither its body nor the keyed
+    request URL is needed to retain the status for the existing safe mapper.
+    """
+    if response.status_code == 429:
+        from openbq_eodhd._vendor.eodhd.errors import EODHDHTTPError
+
+        raise EODHDHTTPError(429, "", "HTTP 429") from None
+    return response
 
 
 def apply_openbb_http_settings(client) -> None:

@@ -217,3 +217,65 @@ class TestCountryProfile:
             raw = run_async(EODHDCountryProfileFetcher.aextract_data, q, CREDS)
         assert raw and len(raw[0]) > 1
         assert client.get_macro_indicators_data.call_count == 6
+
+    @pytest.mark.parametrize("body", [
+        '["UNTRUSTED_QUOTA_BODY"]', "null", '{"message":"UNTRUSTED_QUOTA_BODY"}',
+        "UNTRUSTED_QUOTA_BODY",
+    ])
+    def test_real_http_429_keeps_its_status_for_every_error_body_shape(self, monkeypatch, body):
+        import io
+        import json
+        import logging
+
+        import requests
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from openbb_core.api.app_loader import AppLoader
+
+        attempts = []
+
+        class Adapter(requests.adapters.BaseAdapter):
+            def send(self, request, **kwargs):
+                attempts.append(request.url)
+                response = requests.Response()
+                response.request = request
+                response.status_code = 429 if len(attempts) == 1 else 200
+                response._content = (body if len(attempts) == 1 else json.dumps([
+                    _row("Fixture indicator", "2025-12-31", 1)
+                ])).encode()
+                response.headers["Content-Type"] = "application/json"
+                return response
+
+            def close(self):
+                pass
+
+        session = requests.Session()
+        session.mount("https://", Adapter())
+        monkeypatch.setattr(
+            "openbb_core.provider.utils.helpers.get_requests_session", lambda *a, **k: session
+        )
+        app = FastAPI()
+        AppLoader.add_exception_handlers(app)
+
+        @app.get("/profile")
+        async def profile():
+            query = EODHDCountryProfileQueryParams(country="US,GB")
+            return await EODHDCountryProfileFetcher.aextract_data(
+                query, {"eodhd_api_key": "demo"}
+            )
+
+        logs = io.StringIO()
+        handler = logging.StreamHandler(logs)
+        logging.getLogger("uvicorn.error").addHandler(handler)
+        try:
+            response = TestClient(app, raise_server_exceptions=False).get("/profile")
+        finally:
+            logging.getLogger("uvicorn.error").removeHandler(handler)
+        assert response.status_code == 502
+        assert response.json() == {"detail": (
+            "EODHD country profile: HTTP 429 — EODHD request limit or plan"
+            " exhausted; retry later or check the plan's quota."
+        )}
+        assert len(attempts) == 1
+        assert "UNTRUSTED_QUOTA_BODY" not in response.text + logs.getvalue()
+        assert "api_token=" not in response.text + logs.getvalue()

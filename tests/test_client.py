@@ -178,3 +178,32 @@ def test_url_encoded_key_is_redacted(sep):
         raise_sdk_error(RuntimeError(f"/api/eod/AAPL.US%3Fapi_token{sep}{FAKE_KEY}%26fmt%3Djson"), "bars")
     assert FAKE_KEY not in str(info.value)
     assert f"api_token{sep}***%26fmt" in str(info.value)
+
+
+def test_rate_limit_guard_keeps_existing_hooks_and_non_429_responses(monkeypatch):
+    import requests
+
+    session = requests.Session()
+    observed = []
+
+    def observer(response, **kwargs):
+        observed.append(response)
+        return response
+
+    session.hooks["response"] = observer
+    monkeypatch.setattr(
+        "openbb_core.provider.utils.helpers.get_requests_session", lambda *a, **k: session
+    )
+    clients = [get_client({"eodhd_api_key": "demo"}) for _ in range(2)]
+    try:
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b"original successful body"
+        result = requests.hooks.dispatch_hook("response", session.hooks, response)
+        assert result is response
+        assert result.content == b"original successful body"
+        assert observed == [response]
+        assert len(session.hooks["response"]) == 2
+    finally:
+        for client in clients:
+            client.close()
