@@ -429,7 +429,9 @@ class EODHDCountryProfileFetcher(
                             rows = _series_sync(client, country, indicator)
                         except UnauthorizedError:
                             raise
-                        except Exception:  # noqa: BLE001 — one gap never kills the profile
+                        except Exception as exc:  # noqa: BLE001 — optional indicator gaps
+                            if getattr(exc, "status_code", None) == 429:
+                                raise
                             rows = []
                         if rows:
                             latest = max(rows, key=lambda r: r["Date"])
